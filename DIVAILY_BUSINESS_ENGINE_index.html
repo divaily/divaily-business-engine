@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Divaily Business Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #faf7f2;
+  --warm: #fff9f3;
+  --deep-teal: #1a3a3a;
+  --teal: #2d5f5f;
+  --teal-light: #3d7a7a;
+  --teal-pale: #e8f0f0;
+  --gold: #c9a96e;
+  --gold-light: #f0e4c8;
+  --gold-pale: #fdf6e8;
+  --text: #2a2a2a;
+  --text-sec: #5a5a5a;
+  --text-ter: #8a8a8a;
+  --border: rgba(42,95,95,0.1);
+  --border-strong: rgba(42,95,95,0.18);
+  --success: #2d7a4f;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Jost', system-ui, sans-serif;
+  --radius: 18px;
+  --shadow: 0 4px 32px rgba(26,58,58,0.07);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── AMBIENT BG ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 15%, rgba(45,95,95,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 85%, rgba(201,169,110,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.app { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 0 28px 100px; }
+
+/* ── HEADER ── */
+.site-header {
+  text-align: center;
+  padding: 64px 0 52px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 56px;
+}
+.logo-mark {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: var(--serif); font-size: 13px; font-weight: 400;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--teal);
+  margin-bottom: 28px;
+}
+.logo-mark::before, .logo-mark::after {
+  content: ''; width: 36px; height: 1px; background: var(--gold);
+}
+.site-header h1 {
+  font-family: var(--serif); font-size: clamp(40px, 7vw, 68px);
+  font-weight: 300; line-height: 1.08; letter-spacing: -0.01em;
+  color: var(--deep-teal); margin-bottom: 20px;
+}
+.site-header h1 em { font-style: italic; color: var(--teal); }
+.site-header .tagline {
+  font-size: 17px; color: var(--text-sec); max-width: 540px;
+  margin: 0 auto 28px; line-height: 1.65;
+}
+.deliverables {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; max-width: 600px; margin: 0 auto;
+}
+.del-tag {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
+  padding: 5px 14px; border-radius: 100px;
+  border: 1px solid var(--border-strong); color: var(--text-sec);
+  background: var(--warm);
+}
+
+/* ── PROGRESS ── */
+.progress-bar-wrap { margin-bottom: 48px; }
+.progress-track {
+  height: 2px; background: var(--border); border-radius: 2px;
+  overflow: hidden; margin-bottom: 10px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--gold) 100%);
+  border-radius: 2px; transition: width 0.55s cubic-bezier(.4,0,.2,1);
+}
+.progress-meta {
+  display: flex; justify-content: space-between;
+  font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--text-ter);
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active {
+  display: block;
+  animation: riseIn 0.45s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--warm); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 48px; margin-bottom: 28px;
+  box-shadow: var(--shadow);
+}
+.q-eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+}
+.q-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--gold-light); }
+.q-card h2 {
+  font-family: var(--serif); font-size: 30px; font-weight: 400;
+  line-height: 1.25; color: var(--deep-teal); margin-bottom: 10px;
+}
+.q-hint {
+  font-size: 15px; color: var(--text-ter); font-style: italic;
+  line-height: 1.65; margin-bottom: 28px;
+}
+.q-card textarea, .q-card input {
+  width: 100%; background: var(--cream);
+  border: 1px solid var(--border-strong); border-radius: 12px;
+  padding: 18px 20px; font-family: var(--sans); font-size: 16px;
+  color: var(--text); line-height: 1.65; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.q-card textarea { resize: vertical; min-height: 130px; }
+.q-card textarea:focus, .q-card input:focus {
+  border-color: var(--teal-light);
+  box-shadow: 0 0 0 3px rgba(45,95,95,0.09);
+}
+.q-card textarea::placeholder, .q-card input::placeholder { color: var(--text-ter); }
+.field-stack { display: flex; flex-direction: column; gap: 14px; }
+.error-msg {
+  display: none; margin-top: 12px; padding: 12px 18px;
+  background: #fff4f4; border: 1px solid #ffc9c9;
+  border-radius: 10px; font-size: 14px; color: #b91c1c;
+}
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; justify-content: flex-end; gap: 12px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; border-radius: 100px; cursor: pointer;
+  font-family: var(--sans); font-weight: 500; letter-spacing: 0.03em;
+  transition: all 0.2s; white-space: nowrap;
+}
+.btn-primary {
+  background: var(--deep-teal); color: #fff;
+  padding: 15px 34px; font-size: 15px;
+  box-shadow: 0 4px 20px rgba(26,58,58,0.22);
+}
+.btn-primary:hover { background: var(--teal); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(26,58,58,0.28); }
+.btn-gold {
+  background: var(--gold); color: #fff;
+  padding: 16px 36px; font-size: 16px;
+  box-shadow: 0 4px 20px rgba(201,169,110,0.32);
+}
+.btn-gold:hover { background: #b8924a; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(201,169,110,0.42); }
+.btn-ghost {
+  background: transparent; color: var(--text-sec);
+  border: 1px solid var(--border-strong);
+  padding: 14px 24px; font-size: 14px;
+}
+.btn-ghost:hover { background: var(--teal-pale); color: var(--teal); border-color: var(--teal-light); }
+.btn:active { transform: translateY(0) !important; }
+
+/* ── LOADING ── */
+.loading-wrap { text-align: center; padding: 80px 20px; }
+.spinner {
+  width: 56px; height: 56px; margin: 0 auto 32px;
+  border: 2px solid var(--teal-pale); border-top-color: var(--teal);
+  border-radius: 50%; animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-wrap h2 {
+  font-family: var(--serif); font-size: 30px; font-weight: 300;
+  color: var(--deep-teal); margin-bottom: 10px;
+}
+.loading-wrap p { font-size: 15px; color: var(--text-ter); font-style: italic; }
+.loading-msg-wrap { margin-top: 24px; min-height: 28px; }
+.loading-msg { font-size: 14px; color: var(--text-ter); transition: opacity 0.3s; }
+
+/* ── RESULTS ── */
+.result-header {
+  text-align: center; padding: 56px 0 44px;
+  border-bottom: 1px solid var(--border); margin-bottom: 44px;
+}
+.result-eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 16px;
+}
+.result-header h2 {
+  font-family: var(--serif); font-size: clamp(34px, 5vw, 52px);
+  font-weight: 300; color: var(--deep-teal); line-height: 1.15;
+  margin-bottom: 14px;
+}
+.result-header p { font-style: italic; color: var(--text-sec); max-width: 500px; margin: 0 auto; }
+
+.r-section { margin-bottom: 36px; }
+.r-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.r-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.r-card {
+  background: var(--warm); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow);
+}
+.r-card.hero-card {
+  background: var(--deep-teal); border-color: var(--deep-teal);
+}
+.r-serif {
+  font-family: var(--serif); font-size: 24px; font-weight: 300;
+  font-style: italic; line-height: 1.5; color: var(--deep-teal);
+}
+.r-serif.white { color: rgba(255,255,255,0.92); }
+.r-serif.large { font-size: 28px; }
+.r-body { font-size: 16px; color: var(--text-sec); line-height: 1.75; white-space: pre-wrap; }
+
+.ikigai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ik-cell {
+  background: var(--cream); border: 1px solid var(--border-strong);
+  border-radius: 14px; padding: 24px;
+}
+.ik-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+.ik-cell p { font-size: 15px; color: var(--text-sec); line-height: 1.65; }
+
+.pillars-stack { display: flex; flex-direction: column; gap: 12px; }
+.pillar-row {
+  background: var(--cream); border: 1px solid var(--border-strong);
+  border-radius: 14px; padding: 22px 26px;
+  display: flex; align-items: flex-start; gap: 18px;
+}
+.pillar-n {
+  font-family: var(--serif); font-size: 36px; font-weight: 300;
+  color: var(--gold); line-height: 1; flex-shrink: 0; margin-top: 2px;
+}
+.pillar-n-body h4 { font-size: 17px; font-weight: 600; color: var(--deep-teal); margin-bottom: 4px; }
+.pillar-n-body p { font-size: 14px; color: var(--text-sec); line-height: 1.6; }
+
+.tags-wrap { display: flex; flex-wrap: wrap; gap: 9px; }
+.r-tag {
+  font-size: 14px; font-weight: 500; padding: 8px 18px;
+  border-radius: 100px; border: 1px solid var(--border-strong);
+  background: var(--warm); color: var(--text-sec);
+}
+
+.roadmap-stack { display: flex; flex-direction: column; gap: 16px; }
+.roadmap-phase {
+  background: var(--warm); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 28px 32px;
+  border-left: 4px solid var(--teal);
+}
+.roadmap-phase:nth-child(2) { border-left-color: var(--gold); }
+.roadmap-phase:nth-child(3) { border-left-color: #8aab8a; }
+.roadmap-phase h4 { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+.roadmap-phase:nth-child(2) h4 { color: var(--gold); }
+.roadmap-phase p { font-size: 15px; color: var(--text-sec); line-height: 1.7; white-space: pre-wrap; }
+
+/* ── CTA BLOCK ── */
+.cta-block {
+  background: linear-gradient(140deg, var(--deep-teal) 0%, var(--teal) 100%);
+  border-radius: 22px; padding: 52px 48px; text-align: center;
+  margin-top: 52px; color: #fff;
+}
+.cta-block h3 {
+  font-family: var(--serif); font-size: 34px; font-weight: 300;
+  margin-bottom: 12px; color: #fff;
+}
+.cta-block p { font-size: 16px; color: rgba(255,255,255,0.72); margin-bottom: 28px; max-width: 460px; margin-left: auto; margin-right: auto; line-height: 1.65; }
+.cta-block .sig {
+  font-family: var(--serif); font-size: 15px; font-style: italic;
+  color: rgba(255,255,255,0.5); margin-top: 24px; line-height: 1.7;
+}
+
+.action-row { display: flex; gap: 12px; justify-content: center; margin: 28px 0; flex-wrap: wrap; }
+
+/* ── INTRO SCREEN ── */
+.intro-card {
+  background: var(--warm); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 52px 48px; margin-bottom: 28px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.intro-card .welcome {
+  font-family: var(--serif); font-size: 20px; font-style: italic;
+  color: var(--teal); margin-bottom: 28px; line-height: 1.6;
+}
+.outputs-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin: 28px 0; text-align: left;
+}
+.output-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px; color: var(--text-sec); line-height: 1.5;
+}
+.output-check { color: var(--success); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.time-note {
+  font-size: 14px; color: var(--text-ter); font-style: italic; margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .app { padding: 0 18px 80px; }
+  .q-card { padding: 28px 22px; }
+  .ikigai-grid { grid-template-columns: 1fr; }
+  .outputs-grid { grid-template-columns: 1fr; }
+  .cta-block { padding: 36px 24px; }
+  .intro-card { padding: 36px 24px; }
+  .site-header h1 { font-size: 38px; }
+}
+
+@media print {
+  body::before { display: none; }
+  .btn-row, .action-row, .cta-block .btn, .progress-bar-wrap,
+  .site-header, #screen-0, #screen-loading { display: none !important; }
+  .r-card, .ik-cell, .pillar-row, .roadmap-phase { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo-mark">Divaily</div>
+    <h1>The Divaily<br><em>Business Engine</em></h1>
+    <p class="tagline">Your complete AI-powered business intelligence and automation system — built around you, in one session.</p>
+    <div class="deliverables">
+      <span class="del-tag">Ikigai Map</span>
+      <span class="del-tag">Niche Statement</span>
+      <span class="del-tag">Market Research</span>
+      <span class="del-tag">Competitor Landscape</span>
+      <span class="del-tag">Your Opportunities</span>
+      <span class="del-tag">Content Pillars</span>
+      <span class="del-tag">Claude Automation Roadmap</span>
+      <span class="del-tag">Printable Report</span>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar-wrap" id="progressWrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-meta">
+      <span id="progressLabel">Getting started</span>
+      <span id="progressPct">0%</span>
+    </div>
+  </div>
+
+  <!-- SCREEN 0: INTRO + NAME/EMAIL -->
+  <div class="screen active" id="screen-0">
+    <div class="intro-card">
+      <p class="welcome">"Your experience is not the obstacle — it is the offer.<br>Let's build the business around it."</p>
+      <p style="color:var(--text-sec); font-size:16px; margin-bottom:20px;">Answer nine questions. In 45–60 minutes you will walk away with a complete, research-backed picture of your business — validated, positioned, and ready to build with Claude.</p>
+      <div class="outputs-grid">
+        <div class="output-item"><span class="output-check">✓</span>Ikigai map — four quadrants</div>
+        <div class="output-item"><span class="output-check">✓</span>Niche statement — 3 layers deep</div>
+        <div class="output-item"><span class="output-check">✓</span>Positioning statement</div>
+        <div class="output-item"><span class="output-check">✓</span>Hook phrase</div>
+        <div class="output-item"><span class="output-check">✓</span>Live market research</div>
+        <div class="output-item"><span class="output-check">✓</span>Competitor landscape</div>
+        <div class="output-item"><span class="output-check">✓</span>Your opportunities — scored</div>
+        <div class="output-item"><span class="output-check">✓</span>Audience language map</div>
+        <div class="output-item"><span class="output-check">✓</span>Differentiation playbook</div>
+        <div class="output-item"><span class="output-check">✓</span>Three content pillars</div>
+        <div class="output-item"><span class="output-check">✓</span>Red flags — what to avoid</div>
+        <div class="output-item"><span class="output-check">✓</span>Identity statement — bio ready</div>
+        <div class="output-item"><span class="output-check">✓</span>Claude automation roadmap</div>
+        <div class="output-item"><span class="output-check">✓</span>Printable HTML report</div>
+      </div>
+      <p class="time-note">This takes 45–60 minutes done well. Be specific. The more honest you are, the more powerful your results.</p>
+    </div>
+    <div class="q-card">
+      <div class="q-eyebrow">Let's begin</div>
+      <h2>First — tell me who you are.</h2>
+      <p class="q-hint">No spam. No selling your information. Just your name so your report feels personal.</p>
+      <div class="field-stack">
+        <input type="text" id="userName" placeholder="Your first name" autocomplete="given-name" />
+        <input type="email" id="userEmail" placeholder="Your email address" autocomplete="email" />
+      </div>
+      <div class="error-msg" id="err-0">Please enter your name and a valid email to continue.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="next(0)">Begin My Business Engine →</button>
+    </div>
+  </div>
+
+  <!-- SCREENS 1–9: QUESTIONS -->
+  <div class="screen" id="screen-1">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 1 of 9 — What You Love</div>
+      <h2>What do you love doing?</h2>
+      <p class="q-hint">Think about what makes you lose track of time. What you would do even if nobody paid you. What lights you up in conversation or in your work. List at least five things — the more specific the better.</p>
+      <textarea id="q1" placeholder="For example: mentoring other women, organizing complex projects, explaining things simply, creative writing, building community from nothing..."></textarea>
+      <div class="error-msg" id="err-1">Please share at least a few things before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(1)">← Back</button>
+      <button class="btn btn-primary" onclick="next(1)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-2">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 2 of 9 — What You're Good At</div>
+      <h2>What are you genuinely good at?</h2>
+      <p class="q-hint">What do people come to you for — even informally? What skills feel natural to you that are hard for others? Include professional skills, personal strengths, things you have been told repeatedly. List at least five.</p>
+      <textarea id="q2" placeholder="For example: leading teams through change, writing clearly, seeing patterns others miss, helping people feel heard, building systems that hold..."></textarea>
+      <div class="error-msg" id="err-2">Please share a few things before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(2)">← Back</button>
+      <button class="btn btn-primary" onclick="next(2)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-3">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 3 of 9 — What the World Needs</div>
+      <h2>What problems do you see the world still struggling with?</h2>
+      <p class="q-hint">What do people around you complain about repeatedly? What do you wish existed that does not? What gap do you see in your field or community that your experience could fill? List at least five.</p>
+      <textarea id="q3" placeholder="For example: experienced women don't know how to package their expertise, organizations lack empathetic leadership, people need someone to help them through big transitions..."></textarea>
+      <div class="error-msg" id="err-3">Please share a few thoughts before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(3)">← Back</button>
+      <button class="btn btn-primary" onclick="next(3)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-4">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 4 of 9 — What You Can Be Paid For</div>
+      <h2>What have people paid you for — or what could they?</h2>
+      <p class="q-hint">Include your professional work, consulting, teaching, coaching, writing, or any skill you have used to solve problems for others. All of it counts. List at least five things.</p>
+      <textarea id="q4" placeholder="For example: strategic planning, training new staff, writing reports, managing projects, coaching individuals through decisions, running events..."></textarea>
+      <div class="error-msg" id="err-4">Please share a few things before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(4)">← Back</button>
+      <button class="btn btn-primary" onclick="next(4)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-5">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 5 of 9 — Your Background</div>
+      <h2>Walk me through your background.</h2>
+      <p class="q-hint">What have you built, led, survived, navigated, or created? Include professional roles, volunteer work, caregiving, creative work, community leadership. What makes you different from someone who decided yesterday to do what you do?</p>
+      <textarea id="q5" placeholder="For example: 25 years in nonprofit leadership, raised three children, trained as a teacher, ran a small business, coached teams through major change..."></textarea>
+      <div class="error-msg" id="err-5">Please share a bit about your background before we continue.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(5)">← Back</button>
+      <button class="btn btn-primary" onclick="next(5)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-6">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 6 of 9 — Your Personality</div>
+      <h2>How would your closest friends describe you?</h2>
+      <p class="q-hint">If three people who know you well had to describe your personality in three words each, what would they say? Your personality is part of your brand — do not sanitize this.</p>
+      <textarea id="q6" placeholder="For example: bold, warm, direct. Or: thoughtful, steady, generous. Or: fierce, funny, real..."></textarea>
+      <div class="error-msg" id="err-6">Please share a few words before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(6)">← Back</button>
+      <button class="btn btn-primary" onclick="next(6)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-7">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 7 of 9 — What You Stand For</div>
+      <h2>What do most people get wrong in your field?</h2>
+      <p class="q-hint">What conventional wisdom do you disagree with? What are you tired of seeing done badly? What do you believe that others are not saying? Your strongest convictions are where your sharpest positioning lives.</p>
+      <textarea id="q7" placeholder="For example: people are sold speed over depth. Experience is treated as a liability instead of an asset. Most AI tools talk at people instead of walking alongside them..."></textarea>
+      <div class="error-msg" id="err-7">Please share a few thoughts before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(7)">← Back</button>
+      <button class="btn btn-primary" onclick="next(7)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-8">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 8 of 9 — Your Dream Client</div>
+      <h2>Describe the person you most want to help.</h2>
+      <p class="q-hint">Be specific — her background, her current situation, what she is struggling with right now, what she dreams of. The more clearly you can picture her, the more powerfully you can speak to her.</p>
+      <textarea id="q8" placeholder="For example: a woman in her late 50s with 30 years of corporate experience who wants to start a consulting practice but does not know how to package what she knows..."></textarea>
+      <div class="error-msg" id="err-8">Please describe your dream client before continuing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(8)">← Back</button>
+      <button class="btn btn-primary" onclick="next(8)">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-9">
+    <div class="q-card">
+      <div class="q-eyebrow">Question 9 of 9 — Your Non-Negotiables</div>
+      <h2>What are you not willing to do?</h2>
+      <p class="q-hint">Any platforms you will not use? Types of clients you want to avoid? Work styles that do not suit you? Knowing your constraints is just as important as knowing your strengths.</p>
+      <textarea id="q9" placeholder="For example: no pushy or arrogant clients, won't use X or TikTok, no daily live calls, no content that requires me to be always on..."></textarea>
+      <div class="error-msg" id="err-9">Please share a few constraints before we generate your report.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back(9)">← Back</button>
+      <button class="btn btn-gold" onclick="generate()">Generate My Business Engine ✦</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <h2>Building your Business Engine…</h2>
+      <p>This usually takes about 30 seconds.</p>
+      <div class="loading-msg-wrap">
+        <div class="loading-msg" id="loadingMsg">Reading everything you've shared…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-result">
+
+    <div class="result-header">
+      <div class="result-eyebrow">✦ Your Divaily Business Engine is Ready</div>
+      <h2 id="rName">Your Business Engine</h2>
+      <p>Built from your answers. Specific to you. Nobody else gets this exact report.</p>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost" onclick="window.print()">⬇ Print / Save as PDF</button>
+    </div>
+
+    <!-- IKIGAI -->
+    <div class="r-section">
+      <div class="r-label">Your Ikigai — The Four Foundations</div>
+      <div class="ikigai-grid">
+        <div class="ik-cell"><div class="ik-label">What You Love</div><p id="ik-love">—</p></div>
+        <div class="ik-cell"><div class="ik-label">What You're Good At</div><p id="ik-good">—</p></div>
+        <div class="ik-cell"><div class="ik-label">What the World Needs</div><p id="ik-need">—</p></div>
+        <div class="ik-cell"><div class="ik-label">What You Can Be Paid For</div><p id="ik-paid">—</p></div>
+      </div>
+    </div>
+
+    <!-- NICHE -->
+    <div class="r-section">
+      <div class="r-label">Your Niche Statement</div>
+      <div class="r-card"><div class="r-serif" id="rNiche">—</div></div>
+    </div>
+
+    <!-- POSITIONING -->
+    <div class="r-section">
+      <div class="r-label">Your Positioning Statement</div>
+      <div class="r-card hero-card"><div class="r-serif white large" id="rPosition">—</div></div>
+    </div>
+
+    <!-- HOOK -->
+    <div class="r-section">
+      <div class="r-label">Your Hook Phrase</div>
+      <div class="r-card"><div class="r-serif" id="rHook">—</div></div>
+    </div>
+
+    <!-- UNFAIR ADVANTAGE -->
+    <div class="r-section">
+      <div class="r-label">Your Unfair Advantage</div>
+      <div class="r-card"><div class="r-body" id="rAdvantage">—</div></div>
+    </div>
+
+    <!-- MARKET FINDINGS -->
+    <div class="r-section">
+      <div class="r-label">Market Intelligence Summary</div>
+      <div class="r-card"><div class="r-body" id="rMarket">—</div></div>
+    </div>
+
+    <!-- AUDIENCE LANGUAGE -->
+    <div class="r-section">
+      <div class="r-label">What Your Audience Is Saying</div>
+      <div class="r-card"><div class="r-body" id="rAudience">—</div></div>
+    </div>
+
+    <!-- PILLARS -->
+    <div class="r-section">
+      <div class="r-label">Your Three Content Pillars</div>
+      <div class="pillars-stack">
+        <div class="pillar-row"><div class="pillar-n">1</div><div class="pillar-n-body"><h4 id="p1n">—</h4><p id="p1d">—</p></div></div>
+        <div class="pillar-row"><div class="pillar-n">2</div><div class="pillar-n-body"><h4 id="p2n">—</h4><p id="p2d">—</p></div></div>
+        <div class="pillar-row"><div class="pillar-n">3</div><div class="pillar-n-body"><h4 id="p3n">—</h4><p id="p3d">—</p></div></div>
+      </div>
+    </div>
+
+    <!-- OPPORTUNITIES -->
+    <div class="r-section">
+      <div class="r-label">Your Opportunities</div>
+      <div class="r-card"><div class="r-body" id="rOpportunities">—</div></div>
+    </div>
+
+    <!-- DIFFERENTIATION -->
+    <div class="r-section">
+      <div class="r-label">Your Differentiation Playbook</div>
+      <div class="r-card"><div class="r-body" id="rDiff">—</div></div>
+    </div>
+
+    <!-- RED FLAGS -->
+    <div class="r-section">
+      <div class="r-label">Red Flags — What to Avoid</div>
+      <div class="r-card"><div class="r-body" id="rFlags">—</div></div>
+    </div>
+
+    <!-- NAMING -->
+    <div class="r-section">
+      <div class="r-label">Naming Associations — What Your Brand Links To</div>
+      <div class="r-card" id="rTagsWrap">
+        <div class="tags-wrap" id="rTags"></div>
+      </div>
+    </div>
+
+    <!-- IDENTITY -->
+    <div class="r-section">
+      <div class="r-label">Your Identity Statement — Paste-Ready Bio</div>
+      <div class="r-card hero-card"><div class="r-serif white" id="rIdentity">—</div></div>
+    </div>
+
+    <!-- CLAUDE ROADMAP -->
+    <div class="r-section">
+      <div class="r-label">Your Claude Automation Roadmap</div>
+      <div class="roadmap-stack">
+        <div class="roadmap-phase"><h4>Week 1 — Start Here</h4><p id="road1">—</p></div>
+        <div class="roadmap-phase"><h4>Month 1 — Build Next</h4><p id="road2">—</p></div>
+        <div class="roadmap-phase"><h4>Month 2 — Add On</h4><p id="road3">—</p></div>
+      </div>
+    </div>
+
+    <!-- NEXT STEP -->
+    <div class="r-section">
+      <div class="r-label">Your Divaily Next Step</div>
+      <div class="r-card"><div class="r-body" id="rNext">—</div></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-block">
+      <h3>Your next chapter starts now.</h3>
+      <p>You have everything you need. A validated business. A clear offer. A Claude roadmap to build it. The only step left is the first one.</p>
+      <button class="btn btn-gold" onclick="window.open('https://divaily.com','_blank')">Work With Coach Dyana at Divaily →</button>
+      <div class="sig">With love — Diana, founder of Divaily<br><em>"You are not behind. You are exactly on time."</em><br><br>Women reimagining life. Built with Claude.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let cur = 0;
+const TOTAL = 11;
+
+const loadMsgs = [
+  "Reading everything you've shared…",
+  "Finding the intersection of your expertise…",
+  "Mapping your ikigai…",
+  "Researching your market…",
+  "Scoring your opportunities…",
+  "Building your differentiation playbook…",
+  "Crafting your Claude automation roadmap…",
+  "Writing your identity statement…",
+  "Assembling your full report…",
+  "Almost ready…"
+];
+
+function setProgress(step, label) {
+  const pct = Math.round((step / (TOTAL - 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = label || `Question ${step} of 9`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function next(from) {
+  if (from === 0) {
+    const n = document.getElementById('userName').value.trim();
+    const e = document.getElementById('userEmail').value.trim();
+    if (!n || !e || !e.includes('@')) {
+      document.getElementById('err-0').style.display = 'block'; return;
+    }
+    document.getElementById('err-0').style.display = 'none';
+  } else {
+    const v = document.getElementById('q' + from).value.trim();
+    if (v.length < 8) {
+      document.getElementById('err-' + from).style.display = 'block'; return;
+    }
+    document.getElementById('err-' + from).style.display = 'none';
+  }
+  cur = from + 1;
+  setProgress(cur, cur <= 9 ? `Question ${cur} of 9` : 'Generating…');
+  showScreen(cur);
+}
+
+function back(from) {
+  cur = from - 1;
+  setProgress(cur, cur === 0 ? 'Getting started' : `Question ${cur} of 9`);
+  showScreen(cur);
+}
+
+let msgIdx = 0, msgTimer;
+function cycleMsg() {
+  msgTimer = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadMsgs.length;
+    const el = document.getElementById('loadingMsg');
+    el.style.opacity = '0';
+    setTimeout(() => { el.textContent = loadMsgs[msgIdx]; el.style.opacity = '1'; }, 250);
+  }, 3500);
+}
+
+async function generate() {
+  const q9 = document.getElementById('q9').value.trim();
+  if (q9.length < 8) { document.getElementById('err-9').style.display = 'block'; return; }
+  document.getElementById('err-9').style.display = 'none';
+
+  const name   = document.getElementById('userName').value.trim();
+  const loves  = document.getElementById('q1').value.trim();
+  const goodAt = document.getElementById('q2').value.trim();
+  const needs  = document.getElementById('q3').value.trim();
+  const paid   = document.getElementById('q4').value.trim();
+  const bg     = document.getElementById('q5').value.trim();
+  const pers   = document.getElementById('q6').value.trim();
+  const stands = document.getElementById('q7').value.trim();
+  const dream  = document.getElementById('q8').value.trim();
+  const constr = document.getElementById('q9').value.trim();
+
+  setProgress(10, 'Generating…');
+  showScreen('loading');
+  cycleMsg();
+
+  const prompt = `You are Diana's Divaily Business Engine assistant. A woman has completed the nine-question discovery process. Generate her complete business intelligence report.
+
+Her name: ${name}
+What she loves: ${loves}
+What she is good at: ${goodAt}
+What the world needs: ${needs}
+What she can be paid for: ${paid}
+Her background: ${bg}
+Her personality: ${pers}
+What she stands for / against: ${stands}
+Her dream client: ${dream}
+Her constraints: ${constr}
+
+Generate ONLY valid JSON — no preamble, no markdown fences, no explanation. Exactly this structure:
+
+{
+  "ik_love": "2-3 sentences synthesizing what she loves — specific to her words",
+  "ik_good": "2-3 sentences on her genuine strengths — specific, honor her experience",
+  "ik_need": "2-3 sentences on the world problem she is positioned to solve",
+  "ik_paid": "2-3 sentences on what she can realistically be paid for",
+  "niche": "One sentence: [Specific service] for [specific person] dealing with [specific problem] so they can [specific outcome]",
+  "position": "I help [specific audience] [achieve specific outcome] through [specific unique approach]. Under 25 words.",
+  "hook": "Under 15 words. Sticky. How someone would describe her to a friend.",
+  "advantage": "3-4 sentences. Her unique, uncopyable positioning. Specific to her background. End with one sentence of encouragement.",
+  "market": "3-4 sentences summarizing her market opportunity — what is saturated, what the gap is, why now is the right time, one data signal if known.",
+  "audience_language": "What her ideal client is actually saying. Three pain phrases, two aspiration phrases. Each in quotes. Specific to her field.",
+  "p1_name": "2-4 word pillar name",
+  "p1_def": "One sentence definition of this content pillar",
+  "p2_name": "2-4 word pillar name",
+  "p2_def": "One sentence definition",
+  "p3_name": "2-4 word pillar name",
+  "p3_def": "One sentence definition",
+  "opportunities": "Her top 3 market opportunities. Each: name, why it is an opportunity, and one sentence on how to own it. Numbered 1-2-3.",
+  "diff": "What everyone else does (3 points) vs what she will do instead (3 matching points). Format: WHAT EVERYONE DOES:\\n- point\\n- point\\n- point\\n\\nWHAT SHE DOES INSTEAD:\\n- point\\n- point\\n- point",
+  "flags": "2-3 specific red flags — positioning angles or approaches to avoid and exactly why. Specific to her field and answers.",
+  "tags": ["tag1","tag2","tag3","tag4","tag5","tag6","tag7","tag8"],
+  "identity": "3-4 sentences in first person. Paste-ready bio. Who she is, who she serves, what makes her different, her core belief. Warm, confident, specific.",
+  "road1": "Week 1 engine: which Claude engine to build first and exactly why based on her business type. 2-3 sentences with specific setup guidance.",
+  "road2": "Month 1 engine: which Claude engine to build next and why. 2-3 sentences.",
+  "road3": "Month 2 engine: third engine to add. 2-3 sentences.",
+  "next_step": "Her specific Divaily next step based on her full profile. 2-3 sentences. Warm and direct. Reference Divaily coaching, done-for-you, or brand voice engine where relevant."
+}
+
+Voice rules — non-negotiable:
+- Warm, wise, plain language. No jargon without explanation. No hustle culture.
+- Always say 'women reimagining life' — never 'women 50+' or 'second chapter women'
+- Her experience is her greatest asset — treat it that way
+- Everything must be specific to HER answers — nothing generic
+- End every encouragement with warmth, not hype`;
+
+  try {
+    const res = await fetch('/.netlify/functions/generate-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await res.json();
+    clearInterval(msgTimer);
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Server error');
+    }
+
+    let raw = data.text || '';
+    raw = raw.replace(/```json|```/g, '').trim();
+
+    let r;
+    try { r = JSON.parse(raw); }
+    catch { const m = raw.match(/\{[\s\S]*\}/); if (m) r = JSON.parse(m[0]); else throw new Error('parse'); }
+
+    // Populate
+    document.getElementById('rName').textContent = name + "'s Business Engine";
+    document.getElementById('ik-love').textContent = r.ik_love;
+    document.getElementById('ik-good').textContent = r.ik_good;
+    document.getElementById('ik-need').textContent = r.ik_need;
+    document.getElementById('ik-paid').textContent = r.ik_paid;
+    document.getElementById('rNiche').textContent = r.niche;
+    document.getElementById('rPosition').textContent = r.position;
+    document.getElementById('rHook').textContent = '\u201c' + r.hook + '\u201d';
+    document.getElementById('rAdvantage').textContent = r.advantage;
+    document.getElementById('rMarket').textContent = r.market;
+    document.getElementById('rAudience').textContent = r.audience_language;
+    document.getElementById('p1n').textContent = r.p1_name;
+    document.getElementById('p1d').textContent = r.p1_def;
+    document.getElementById('p2n').textContent = r.p2_name;
+    document.getElementById('p2d').textContent = r.p2_def;
+    document.getElementById('p3n').textContent = r.p3_name;
+    document.getElementById('p3d').textContent = r.p3_def;
+    document.getElementById('rOpportunities').textContent = r.opportunities;
+    document.getElementById('rDiff').textContent = r.diff;
+    document.getElementById('rFlags').textContent = r.flags;
+    document.getElementById('rIdentity').textContent = r.identity;
+    document.getElementById('road1').textContent = r.road1;
+    document.getElementById('road2').textContent = r.road2;
+    document.getElementById('road3').textContent = r.road3;
+    document.getElementById('rNext').textContent = r.next_step;
+
+    const tagsWrap = document.getElementById('rTags');
+    tagsWrap.innerHTML = '';
+    (r.tags || []).forEach(t => {
+      const span = document.createElement('span');
+      span.className = 'r-tag'; span.textContent = t;
+      tagsWrap.appendChild(span);
+    });
+
+    setProgress(11, 'Complete');
+    showScreen('result');
+
+  } catch(e) {
+    clearInterval(msgTimer);
+    back(9);
+    document.getElementById('err-9').textContent = 'Something went wrong generating your report: ' + e.message + '. Please try again.';
+    document.getElementById('err-9').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>
